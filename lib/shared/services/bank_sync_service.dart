@@ -1,0 +1,148 @@
+import '../../../shared/models/bill_model.dart';
+
+class BankSyncService {
+  static List<BillModel> getSyncedBills(String userId) {
+    final now = DateTime.now();
+
+    DateTime futureDate(int day) {
+      final nextMonth = DateTime(now.year, now.month + 1, day);
+      if (nextMonth.isBefore(now)) {
+        return DateTime(now.year, now.month + 2, day);
+      }
+      return nextMonth;
+    }
+
+    return [
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'İSKİ',
+        category: 'Su',
+        amount: 420,
+        dueDate: futureDate(28),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'TEDAŞ',
+        category: 'Elektrik',
+        amount: 850,
+        dueDate: futureDate(15),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'BOTAŞ',
+        category: 'Doğalgaz',
+        amount: 680,
+        dueDate: futureDate(20),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'Turkcell',
+        category: 'Telefon',
+        amount: 349,
+        dueDate: futureDate(5),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'Türk Telekom',
+        category: 'İnternet',
+        amount: 289,
+        dueDate: futureDate(10),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'Netflix',
+        category: 'Eğlence',
+        amount: 229,
+        dueDate: futureDate(3),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: true,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'Spotify',
+        category: 'Eğlence',
+        amount: 99,
+        dueDate: futureDate(12),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: true,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'Garanti BBVA',
+        category: 'Sigorta',
+        amount: 1200,
+        dueDate: futureDate(18),
+        recurrence: 'yearly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'Aidat',
+        category: 'Kira',
+        amount: 3500,
+        dueDate: futureDate(1),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+      BillModel(
+        id: '',
+        userId: userId,
+        billerName: 'İGDAŞ',
+        category: 'Doğalgaz',
+        amount: 195,
+        dueDate: futureDate(25),
+        recurrence: 'monthly',
+        status: 'pending',
+        autopay: false,
+        notes: '',
+        createdAt: now,
+      ),
+    ];
+  }
+}

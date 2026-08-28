@@ -1,0 +1,163 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ── Shared helpers ────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function ownerIs(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    function isNonEmptyString(value) {
+      return value is string && value.size() > 0;
+    }
+
+    function isTimestampOrNull(value) {
+      return value is timestamp || value == null;
+    }
+
+    // Users can only access their own data
+    match /users/{userId} {
+      allow read, write: if ownerIs(userId);
+
+      // Sub-collections under user
+      match /bills/{billId} {
+        allow read, write: if ownerIs(userId);
+      }
+      match /subscriptions/{subId} {
+        allow read, write: if ownerIs(userId);
+      }
+      match /payments/{paymentId} {
+        allow read, write: if ownerIs(userId);
+      }
+      match /scheduledPayments/{scheduledPaymentId} {
+        allow read: if ownerIs(userId);
+        allow create: if ownerIs(userId)
+          && request.resource.data.userId == userId
+          && request.resource.data.status == 'scheduled'
+          && request.resource.data.amount > 0
+          && request.resource.data.method in ['bank_transfer', 'credit_card']
+          && request.resource.data.source in ['manual', 'autopay'];
+        allow update: if ownerIs(userId)
+          && resource.data.userId == userId
+          && request.resource.data.userId == resource.data.userId
+          && request.resource.data.status in ['scheduled', 'completed', 'cancelled'];
+        allow delete: if ownerIs(userId);
+      }
+      match /budgets/{budgetId} {
+        allow read, write: if ownerIs(userId);
+      }
+
+      // Linked financial accounts. Every record is scoped to the authenticated
+      // owner and validated so a write cannot forge ownership, store a blank
+      // name/bank, use an unknown type, or ship a non-timestamp createdAt.
+      match /accounts/{accountId} {
+        function validCreate() {
+          return request.resource.data.userId == request.auth.uid
+            && isNonEmptyString(request.resource.data.name)
+            && isNonEmptyString(request.resource.data.bank)
+            && request.resource.data.balance is number
+            && request.resource.data.isConnected is bool
+            && request.resource.data.type in ['checking', 'savings', 'credit_card']
+            && request.resource.data.createdAt is timestamp;
+        }
+
+        // Partial updates (e.g. only `isConnected`) must still validate every
+        // field that is present and can never move ownership between users.
+        function validUpdate() {
+          return (!('userId' in request.resource.data)
+                || request.resource.data.userId == request.auth.uid)
+            && (!('userId' in resource.data)
+                || resource.data.userId == request.auth.uid)
+            && (!('name' in request.resource.data)
+                || isNonEmptyString(request.resource.data.name))
+            && (!('bank' in request.resource.data)
+                || isNonEmptyString(request.resource.data.bank))
+            && (!('balance' in request.resource.data)
+                || request.resource.data.balance is number)
+            && (!('isConnected' in request.resource.data)
+                || request.resource.data.isConnected is bool)
+            && (!('type' in request.resource.data)
+                || request.resource.data.type in ['checking', 'savings', 'credit_card'])
+            && (!('createdAt' in request.resource.data)
+                || request.resource.data.createdAt is timestamp)
+            && (!('lastSyncAt' in request.resource.data)
+                || isTimestampOrNull(request.resource.data.lastSyncAt));
+        }
+
+        allow read: if ownerIs(userId);
+        allow create: if ownerIs(userId) && validCreate();
+        allow update: if ownerIs(userId) && validUpdate();
+        allow delete: if ownerIs(userId);
+      }
+
+      // Third-party integrations (bank/streaming/payment/...). Validated on
+      // create and on every partial update; ownership is immutable.
+      match /integrations/{integrationId} {
+        function knownType() {
+          return request.resource.data.type in ['bank', 'streaming', 'payment', 'productivity', 'other'];
+        }
+
+        function knownIcon() {
+          return request.resource.data.iconName in ['building', 'play', 'music', 'store', 'monitor', 'smartphone', 'shield', 'wallet', 'mail', 'plug'];
+        }
+
+        function validCreate() {
+          return request.resource.data.userId == request.auth.uid
+            && isNonEmptyString(request.resource.data.name)
+            && knownType()
+            && knownIcon()
+            && request.resource.data.isConnected is bool
+            && request.resource.data.config is map
+            && request.resource.data.createdAt is timestamp;
+        }
+
+        function validUpdate() {
+          return (!('userId' in request.resource.data)
+                || request.resource.data.userId == request.auth.uid)
+            && (!('userId' in resource.data)
+                || resource.data.userId == request.auth.uid)
+            && (!('name' in request.resource.data)
+                || isNonEmptyString(request.resource.data.name))
+            && (!('type' in request.resource.data)
+                || knownType())
+            && (!('iconName' in request.resource.data)
+                || knownIcon())
+            && (!('isConnected' in request.resource.data)
+                || request.resource.data.isConnected is bool)
+            && (!('config' in request.resource.data)
+                || request.resource.data.config is map)
+            && (!('connectedAt' in request.resource.data)
+                || isTimestampOrNull(request.resource.data.connectedAt))
+            && (!('createdAt' in request.resource.data)
+                || request.resource.data.createdAt is timestamp);
+        }
+
+        allow read: if ownerIs(userId);
+        allow create: if ownerIs(userId) && validCreate();
+        allow update: if ownerIs(userId) && validUpdate();
+        allow delete: if ownerIs(userId);
+      }
+
+      // Agent Harness conversations, tool approvals, and activity history.
+      // Every nested document remains scoped to the authenticated owner.
+      match /aiSessions/{sessionId}/{document=**} {
+        allow read, write: if ownerIs(userId);
+      }
+      match /aiApprovals/{approvalId} {
+        allow read, write: if ownerIs(userId);
+      }
+      match /aiToolGrants/{grantId} {
+        allow read, write: if ownerIs(userId);
+      }
+    }
+
+    // Categories are public read, authenticated write
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if signedIn();
+    }
+  }
+}
