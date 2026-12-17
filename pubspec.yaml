@@ -25,16 +25,34 @@ dependencies:
   http: ^1.2.0
   gpt_markdown: ^1.1.8
   shadcn_flutter: ^0.0.53
+  # Paylaşılan ajan altyapısı (YagizBulat-dev/agent_harness monoreposu).
+  # Git bağımlılığı olarak sabitlenir; böylece proje başka bir makinede de
+  # kardeş dizin kurulumu gerektirmeden derlenebilir.
   agent_harness_core:
-    path: /home/yagiz/agent_harness/packages/agent_harness_core
+    git:
+      url: https://github.com/YagizBulat-dev/agent_harness.git
+      path: packages/agent_harness_core
+      ref: b1b7c1840f1e5e22c2e863520b557cdff23dad2c
   agent_harness_models:
-    path: /home/yagiz/agent_harness/packages/agent_harness_models
+    git:
+      url: https://github.com/YagizBulat-dev/agent_harness.git
+      path: packages/agent_harness_models
+      ref: b1b7c1840f1e5e22c2e863520b557cdff23dad2c
   agent_harness_database:
-    path: /home/yagiz/agent_harness/packages/agent_harness_database
+    git:
+      url: https://github.com/YagizBulat-dev/agent_harness.git
+      path: packages/agent_harness_database
+      ref: b1b7c1840f1e5e22c2e863520b557cdff23dad2c
   agent_harness_flutter:
-    path: /home/yagiz/agent_harness/packages/agent_harness_flutter
+    git:
+      url: https://github.com/YagizBulat-dev/agent_harness.git
+      path: packages/agent_harness_flutter
+      ref: b1b7c1840f1e5e22c2e863520b557cdff23dad2c
   agent_harness_workflows:
-    path: /home/yagiz/agent_harness/packages/agent_harness_workflows
+    git:
+      url: https://github.com/YagizBulat-dev/agent_harness.git
+      path: packages/agent_harness_workflows
+      ref: b1b7c1840f1e5e22c2e863520b557cdff23dad2c
 
 dev_dependencies:
   flutter_test:
@@ -44,6 +62,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/icons/
-    - assets/images/

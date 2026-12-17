@@ -81,13 +81,13 @@ functions/                       # TypeScript Cloud Functions (nodejs 22)
 | `table_calendar` | ^3.2.0 | Ödeme takvimi |
 | `shadcn_flutter` | ^0.0.53 | UI bileşenleri |
 | `http`, `intl`, `shared_preferences`, `gpt_markdown` | — | Yardımcılar |
-| `agent_harness_core` / `_models` / `_database` / `_flutter` / `_workflows` | path bağımlılığı | AI asistan / ajan altyapısı — **bkz. Bilinen Sorunlar** |
+| `agent_harness_core` / `_models` / `_database` / `_flutter` / `_workflows` | git bağımlılığı (sabit ref `b1b7c184`) | AI asistan / ajan altyapısı |
 
 ## Kurulum ve Çalıştırma
 
 Gereksinimler: Flutter SDK (Dart `^3.12.2`), Firebase CLI, Node.js 22 (fonksiyonlar için).
 
-> **Önemli:** `pubspec.yaml` içindeki `agent_harness_*` bağımlılıkları geliştiricinin makinesindeki `/home/yagiz/agent_harness/packages/...` mutlak yollarına işaret eder. Bu paketler bu repoda bulunmadığından, farklı bir makinede `flutter pub get` bu yollara erişim olmadan başarılı olmaz. Bağımlılıkları bir git deposuna veya yayınlanmış pakete çevirmeniz ya da bu beş satırı geçici olarak kaldırmanız gerekir.
+> **Not:** `pubspec.yaml` içindeki `agent_harness_*` bağımlılıkları `https://github.com/YagizBulat-dev/agent_harness.git` deposuna `git:` bağımlılığı olarak sabitlenmiştir (`path: packages/agent_harness_*`, `ref: b1b7c1840f1e5e22c2e863520b557cdff23dad2c` — `feat/flutter-support` dalı). Böylece proje kardeş dizin kurulumu gerektirmez; `flutter pub get` paketleri otomatik indirir (git kurulu olmalıdır).
 
 ```bash
 flutter pub get
@@ -114,13 +114,12 @@ npm run deploy
 
 ```bash
 flutter analyze
-flutter test    # 17 test dosyası (model, provider, ekran, kural ve widget testleri)
+flutter test    # 18 test dosyası (model, provider, ekran, kural ve widget testleri)
 ```
 
 ## Bilinen Sorunlar / Notlar
 
-- **Taşınabilirlik:** Yukarıda açıklanan `/home/yagiz/agent_harness/...` path bağımlılıkları projenin başka makinede derlenmesini engeller.
-- **Geçici dosyalar:** `test/_tmp_mobile_check_test.dart` geliştirme sırasında bırakılmış geçici bir mobil taşma testidir; `lib/features/ai_assistant/screens/billflow.code-workspace` gereksiz bir çalışma alanı dosyasıdır.
+- **Eksik/iskelet ekranlar ve başarısız testler:** `AccountsScreen`, `IntegrationsScreen`, `NotificationsScreen` ve `BudgetUsageCard` şu an testlerin beklediği özelliklerin yalnızca bir kısmını içerir (hesap/entegrasyon CRUD, bildirim tercih listesi, bütçe kullanım halkası vb.). Bu yüzden `accounts_screen_test`, `budget_usage_card_test`, `integrations_screen_test` ve `notifications_screen_test` dosyalarındaki 22 test başarısız olur; `flutter analyze` hata vermez (yalnızca uyarı/bilgi).
 - **Banka senkronu:** `BankSyncService` sabit/mock fatura listesi döndürür; gerçek banka entegrasyonu yoktur.
 - **Demo girişi:** `dev@billflow.com` / `dev123456` kodu içinde sabittir; üretim ortamında devre dışı bırakılmalıdır.
 - **AI:** İstemci doğrudan OpenRouter'a yalnızca proxy kapatıldığında gider (geliştirme amaçlı); varsayılan ve önerilen yol proxy'dir.
